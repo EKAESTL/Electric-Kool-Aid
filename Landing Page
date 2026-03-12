@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Electric Kool-Aid Experiment</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hot-pink: #E8185A;
+    --deep-pink: #c0134a;
+    --black: #000000;
+    --off-black: #0a0a0a;
+    --dark-gray: #111111;
+    --white: #ffffff;
+    --dim-white: #cccccc;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    color: var(--hot-pink);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim-white);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--hot-pink); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  /* Animated radial glow */
+  #hero::after {
+    content: '';
+    position: absolute;
+    width: 900px;
+    height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,24,90,0.18) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  /* Scanlines */
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.15) 3px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    color: var(--hot-pink);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 13rem);
+    line-height: 0.88;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+
+  .hero-title .highlight {
+    color: var(--hot-pink);
+    display: block;
+  }
+
+  .hero-title .boxed {
+    display: inline-block;
+    background: var(--hot-pink);
+    color: var(--white);
+    padding: 0.05em 0.18em;
+    margin-top: 0.08em;
+  }
+
+  .hero-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 400;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dim-white);
+    margin-top: 1.8rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.7s;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1s;
+  }
+
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: var(--hot-pink);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, background 0.15s;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .btn-primary:hover { background: var(--deep-pink); transform: translateY(-2px); }
+  .btn-primary:hover::after { transform: translateX(0); }
+
+  .btn-outline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--white);
+    border: 2px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.15s;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--hot-pink);
+    color: var(--hot-pink);
+    transform: translateY(-2px);
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 2s;
+    z-index: 2;
+  }
+
+  .scroll-hint span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, rgba(232,24,90,0.8), transparent);
+    animation: scrollLine 1.5s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    padding: 7rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--hot-pink);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em {
+    color: var(--hot-pink);
+    font-style: normal;
+  }
+
+  .about-text p {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--dim-white);
+    margin-bottom: 1.2rem;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-box {
+    background: var(--dark-gray);
+    border: 1px solid rgba(232,24,90,0.2);
+    padding: 3rem 2.5rem;
+    position: relative;
+  }
+
+  .about-box::before {
+    content: '';
+    position: absolute;
+    top: -3px; left: -3px;
+    width: 60px; height: 60px;
+    border-top: 3px solid var(--hot-pink);
+    border-left: 3px solid var(--hot-pink);
+  }
+
+  .about-box::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; right: -3px;
+    width: 60px; height: 60px;
+    border-bottom: 3px solid var(--hot-pink);
+    border-right: 3px solid var(--hot-pink);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--hot-pink);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 0.3rem;
+  }
+
+  /* Divider */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(232,24,90,0.4), transparent);
+    margin: 0 auto;
+    max-width: 1100px;
+  }
+
+  /* ── SETLIST / WHAT WE PLAY ── */
+  #setlist {
+    padding: 7rem 2rem;
+    text-align: center;
+  }
+
+  #setlist .section-label,
+  #setlist .section-title { text-align: center; }
+
+  .setlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 3.5rem auto 0;
+  }
+
+  .setlist-card {
+    border: 1px solid rgba(255,255,255,0.07);
+    background: var(--dark-gray);
+    padding: 2rem 1.5rem;
+    position: relative;
+    transition: border-color 0.25s, transform 0.25s;
+    cursor: default;
+  }
+
+  .setlist-card:hover {
+    border-color: var(--hot-pink);
+    transform: translateY(-5px);
+  }
+
+  .setlist-card .icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .setlist-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .setlist-card p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.5;
+  }
+
+  .setlist-card .corner-mark {
+    position: absolute;
+    top: 0.75rem; right: 0.75rem;
+    width: 8px; height: 8px;
+    background: var(--hot-pink);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .setlist-card:hover .corner-mark { opacity: 1; }
+
+  /* ── SHOWS ── */
+  #shows {
+    padding: 7rem 2rem;
+    background: var(--dark-gray);
+  }
+
+  .shows-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .shows-inner .section-label { text-align: left; }
+  .shows-inner .section-title { text-align: left; }
+
+  .shows-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .show-item {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: 2rem;
+    align-items: center;
+    padding: 1.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s;
+  }
+
+  .show-item:hover { background: rgba(232,24,90,0.04); }
+  .show-item:first-of-type { border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .show-date {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--hot-pink);
+    line-height: 1;
+  }
+
+  .show-date span {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.35);
+    font-weight: 700;
+    margin-top: 0.2rem;
+  }
+
+  .show-info h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  .show-info p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .show-ticket {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.4rem;
+    border: 1px solid var(--hot-pink);
+    color: var(--hot-pink);
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+
+  .show-ticket:hover {
+    background: var(--hot-pink);
+    color: var(--white);
+  }
+
+  .tba {
+    opacity: 0.45;
+    font-style: italic;
+    font-size: 0.85rem;
+  }
+
+  /* ── BOOK US ── */
+  #book {
+    padding: 8rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #book::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(232,24,90,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  #book .section-title {
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: 0.9;
+    margin-bottom: 1rem;
+  }
+
+  #book p {
+    font-size: 1.1rem;
+    color: var(--dim-white);
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .contact-grid {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .contact-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 2rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--dim-white);
+    text-decoration: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .contact-pill:hover {
+    border-color: var(--hot-pink);
+    color: var(--hot-pink);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #000;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--hot-pink);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    margin-bottom: 2rem;
+  }
+
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .social-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .social-links a:hover { color: var(--hot-pink); }
+
+  .footer-copy {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.15);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+
+    #about {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      padding: 5rem 1.5rem;
+    }
+
+    .show-item { grid-template-columns: 80px 1fr; }
+    .show-ticket { display: none; }
+
+    #book .section-title { font-size: clamp(3rem, 12vw, 5rem); }
+  }
+
+  /* ── TICKER TAPE ── */
+  .ticker-wrapper {
+    overflow: hidden;
+    background: var(--hot-pink);
+    padding: 0.7rem 0;
+    white-space: nowrap;
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    animation: ticker 20s linear infinite;
+  }
+
+  .ticker-track span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+    padding: 0 2rem;
+  }
+
+  .ticker-track span.dot::before {
+    content: '✦';
+    color: rgba(255,255,255,0.5);
+    margin-right: 2rem;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">EKAE</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#setlist">What We Play</a></li>
+    <li><a href="#shows">Shows</a></li>
+    <li><a href="#book">Book Us</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">★ The Ultimate Tribute ★</p>
+    <h1 class="hero-title">
+      <span>The Electric</span>
+      <span class="highlight">Kool-Aid</span>
+      <span class="boxed">Experiment</span>
+    </h1>
+    <p class="hero-sub">The Tribute to All Things Zombie</p>
+    <div class="hero-cta">
+      <a href="#shows" class="btn-primary">Upcoming Shows</a>
+      <a href="#book" class="btn-outline">Book Us</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrapper">
+  <div class="ticker-track">
+    <span>Rob Zombie</span><span class="dot">White Zombie</span><span class="dot">Dragula</span><span class="dot">Superbeast</span><span class="dot">Living Dead Girl</span><span class="dot">Thunderkiss '65</span><span class="dot">More Human Than Human</span><span class="dot">Sick Bubble-Gum</span><span class="dot">Feel So Numb</span><span class="dot">Rob Zombie</span><span class="dot">White Zombie</span><span class="dot">Dragula</span><span class="dot">Superbeast</span><span class="dot">Living Dead Girl</span><span class="dot">Thunderkiss '65</span><span class="dot">More Human Than Human</span><span class="dot">Sick Bubble-Gum</span><span class="dot">Feel So Numb</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text reveal">
+    <p class="section-label">Who We Are</p>
+    <h2 class="section-title">Pure <em>Zombie</em><br>Energy</h2>
+    <p>The Electric Kool-Aid Experiment is the premier tribute to the electrifying world of Rob Zombie and White Zombie — bringing the raw, industrial-metal chaos of Zombie's entire catalog to life on stage.</p>
+    <p>From the grinding riffs of <em>Thunderkiss '65</em> to the arena-shaking anthems of <em>Dragula</em>, we deliver a full-throttle, visually intense performance that captures every bone-crushing detail.</p>
+    <p>If you want the real Zombie experience — minus the stadium price tag — this is your show.</p>
+  </div>
+  <div class="about-visual reveal">
+    <div class="about-box">
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-num">15+</div>
+          <div class="stat-label">Years of Zombie</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Shows Played</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">30+</div>
+          <div class="stat-label">Songs in Rotation</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Full Power</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT WE PLAY -->
+<section id="setlist">
+  <p class="section-label reveal">The Catalog</p>
+  <h2 class="section-title reveal">What We <em>Play</em></h2>
+  <div class="setlist-grid">
+    <div class="setlist-card reveal">
+      <span class="icon">🦴</span>
+      <h3>White Zombie</h3>
+      <p>La Sexorcisto, Astro-Creep — all the classics that built the myth</p>
+      <div class="corner-mark"></div>
+    </div>
+    <div class="setlist-card reveal">
+      <span class="icon">⚡</span>
+      <h3>Rob Zombie Solo</h3>
+      <p>Hellbilly Deluxe, Educated Horses, The Sinister Urge & beyond</p>
+      <div class="corner-mark"></div>
+    </div>
+    <div class="setlist-card reveal">
+      <span class="icon">🩸</span>
+      <h3>Fan Favorites</h3>
+      <p>Dragula, Living Dead Girl, Superbeast, More Human Than Human</p>
+      <div class="corner-mark"></div>
+    </div>
+    <div class="setlist-card reveal">
+      <span class="icon">🎬</span>
+      <h3>Deep Cuts</h3>
+      <p>Rarities and deep-catalog tracks for the true devotees</p>
+      <div class="corner-mark"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SHOWS -->
+<section id="shows">
+  <div class="shows-inner">
+    <div class="shows-header reveal">
+      <div>
+        <p class="section-label">Live &amp; Loud</p>
+        <h2 class="section-title">Upcoming <em>Shows</em></h2>
+      </div>
+      <a href="#book" class="btn-outline">Book A Show</a>
+    </div>
+
+    <div class="show-item reveal">
+      <div class="show-date">APR<br><span>05 · 2026</span></div>
+      <div class="show-info">
+        <h4>The Venue — Your City, XX</h4>
+        <p>Doors 8PM · 21+ · $15 Advance / $20 Door</p>
+      </div>
+      <a href="#book" class="show-ticket">Tickets</a>
+    </div>
+
+    <div class="show-item reveal">
+      <div class="show-date">APR<br><span>19 · 2026</span></div>
+      <div class="show-info">
+        <h4>Rock Club Name — City, XX</h4>
+        <p>Doors 7PM · All Ages · Free</p>
+      </div>
+      <a href="#book" class="show-ticket">Tickets</a>
+    </div>
+
+    <div class="show-item reveal">
+      <div class="show-date">MAY<br><span>10 · 2026</span></div>
+      <div class="show-info">
+        <h4>Festival Stage — City, XX</h4>
+        <p>Outdoor Stage · More Details TBA</p>
+      </div>
+      <span class="show-ticket tba">TBA</span>
+    </div>
+
+    <div class="show-item reveal">
+      <div class="show-date">TBA<br><span></span></div>
+      <div class="show-info">
+        <h4>More dates coming soon</h4>
+        <p>Follow us on social for announcements</p>
+      </div>
+      <span class="show-ticket tba">Soon</span>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK US -->
+<section id="book">
+  <p class="section-label reveal">Contact</p>
+  <h2 class="section-title reveal">Book the<br><em>Experiment</em></h2>
+  <p class="reveal">Ready to bring the Zombie madness to your venue, festival, or event? We travel and we deliver. Get in touch.</p>
+  <div class="hero-cta reveal">
+    <a href="mailto:booking@electrickoolaideexperiment.com" class="btn-primary">Email Us</a>
+  </div>
+  <div class="contact-grid reveal">
+    <a href="#" class="contact-pill">📘 Facebook</a>
+    <a href="#" class="contact-pill">📸 Instagram</a>
+    <a href="#" class="contact-pill">🎵 TikTok</a>
+    <a href="#" class="contact-pill">▶️ YouTube</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">The Electric Kool-Aid Experiment</div>
+  <div class="footer-sub">The Tribute to All Things Zombie</div>
+  <div class="social-links">
+    <a href="#">Facebook</a>
+    <a href="#">Instagram</a>
+    <a href="#">YouTube</a>
+    <a href="#">TikTok</a>
+  </div>
+  <div class="footer-copy">© 2026 The Electric Kool-Aid Experiment. All rights reserved.</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger cards
+  document.querySelectorAll('.setlist-card').forEach((card, i) => {
+    card.style.transitionDelay = `${i * 0.1}s`;
+  });
+</script>
+</body>
+</html>
